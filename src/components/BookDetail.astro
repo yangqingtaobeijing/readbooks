@@ -14,20 +14,21 @@
 
   <!-- Content -->
   <div class="relative flex items-center justify-center min-h-screen p-4">
-    <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto" id="modal-content">
+    <div class="modal-content relative bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto" id="modal-content">
+      <!-- Close button -->
+      <button
+        id="modal-close"
+        class="absolute top-3 right-3 z-20 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm transition-colors"
+        aria-label="关闭"
+      >
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
       <!-- Cover image -->
       <div id="modal-cover" class="h-48 sm:h-56 relative overflow-hidden rounded-t-2xl">
         <!-- Filled dynamically -->
-        <!-- Close button -->
-        <button
-          id="modal-close"
-          class="absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm transition-colors"
-          aria-label="关闭"
-        >
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
       </div>
 
       <!-- Body -->
