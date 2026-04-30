@@ -1,0 +1,70 @@
+---
+const countries = [
+  { id: 'all', label: '全部地区' },
+  { id: 'china', label: '中国' },
+  { id: 'usa', label: '美国' },
+  { id: 'russia', label: '俄罗斯' },
+  { id: 'europe', label: '欧洲' },
+  { id: 'south-america', label: '南美' },
+  { id: 'north-america', label: '北美' },
+  { id: 'southeast-asia', label: '东南亚' },
+];
+
+const categories = [
+  { id: 'all', label: '全部类别' },
+  { id: 'finance', label: '财经' },
+  { id: 'history', label: '历史' },
+  { id: 'culture', label: '文化' },
+  { id: 'social-science', label: '社科' },
+  { id: 'psychology', label: '心理' },
+];
+---
+
+<div class="bg-white border-b border-gray-100 sticky top-0 z-40 shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+      <!-- Country filters -->
+      <div class="flex flex-wrap gap-2">
+        <span class="text-sm text-gray-500 self-center mr-1 whitespace-nowrap">地区：</span>
+        {countries.map((country) => (
+          <button
+            data-filter="country"
+            data-value={country.id}
+            class:list={[
+              'filter-btn px-3 py-1.5 text-sm rounded-full transition-all duration-200',
+              country.id === 'all'
+                ? 'bg-gray-900 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
+            ]}
+          >
+            {country.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- Category filters -->
+      <div class="flex flex-wrap gap-2">
+        <span class="text-sm text-gray-500 self-center mr-1 whitespace-nowrap">类别：</span>
+        {categories.map((cat) => (
+          <button
+            data-filter="category"
+            data-value={cat.id}
+            class:list={[
+              'filter-btn px-3 py-1.5 text-sm rounded-full transition-all duration-200',
+              cat.id === 'all'
+                ? 'bg-gray-900 text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200',
+            ]}
+          >
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      <!-- Result count -->
+      <div class="sm:ml-auto text-sm text-gray-400" id="result-count">
+        共 75 本书
+      </div>
+    </div>
+  </div>
+</div>

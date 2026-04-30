@@ -1,0 +1,133 @@
+---
+interface Props {
+  title: string;
+  titleOriginal?: string;
+  author: string;
+  authorBio: string;
+  summary: string;
+  country: string;
+  category: string;
+  ratingScore: number;
+  ratingSource: string;
+  ratingCount?: string;
+  reviewUrl: string;
+  reviewSite: string;
+  cover?: string;
+  publishYear?: number;
+}
+
+const {
+  title, titleOriginal, author, authorBio, summary,
+  country, category, ratingScore, ratingSource, ratingCount,
+  reviewUrl, reviewSite, cover, publishYear
+} = Astro.props;
+
+const countryLabels: Record<string, string> = {
+  'china': '中国', 'usa': '美国', 'russia': '俄罗斯',
+  'europe': '欧洲', 'south-america': '南美',
+  'north-america': '北美', 'southeast-asia': '东南亚',
+};
+
+const categoryLabels: Record<string, string> = {
+  'finance': '财经', 'history': '历史', 'culture': '文化',
+  'social-science': '社科', 'psychology': '心理',
+};
+
+const countryColors: Record<string, string> = {
+  'china': 'bg-red-50 text-red-700',
+  'usa': 'bg-blue-50 text-blue-700',
+  'russia': 'bg-indigo-50 text-indigo-700',
+  'europe': 'bg-emerald-50 text-emerald-700',
+  'south-america': 'bg-amber-50 text-amber-700',
+  'north-america': 'bg-cyan-50 text-cyan-700',
+  'southeast-asia': 'bg-violet-50 text-violet-700',
+};
+
+const categoryColors: Record<string, string> = {
+  'finance': 'bg-orange-50 text-orange-700',
+  'history': 'bg-stone-50 text-stone-700',
+  'culture': 'bg-pink-50 text-pink-700',
+  'social-science': 'bg-teal-50 text-teal-700',
+  'psychology': 'bg-purple-50 text-purple-700',
+};
+
+// Generate placeholder gradient based on first character
+const gradients = [
+  'from-rose-400 to-orange-300',
+  'from-sky-400 to-indigo-400',
+  'from-emerald-400 to-teal-300',
+  'from-violet-400 to-purple-300',
+  'from-amber-400 to-yellow-300',
+  'from-pink-400 to-rose-300',
+  'from-cyan-400 to-blue-300',
+];
+const gradientIndex = title.charCodeAt(0) % gradients.length;
+const gradient = gradients[gradientIndex];
+
+// Clean summary for safe JSON embedding
+const cleanSummary = summary.replace(/[\n\r]+/g, ' ').replace(/\s+/g, ' ').trim();
+---
+
+<article
+  class="book-card bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-300 cursor-pointer group"
+  data-country={country}
+  data-category={category}
+  data-title={title}
+>
+  {/* Cover or placeholder */}
+  <div class="aspect-[4/3] relative overflow-hidden">
+    {cover ? (
+      <img src={cover} alt={title} class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
+    ) : (
+      <div class:list={['w-full h-full bg-gradient-to-br flex items-center justify-center', gradient]}>
+        <span class="text-white text-2xl font-serif font-bold opacity-80 select-none">
+          {title.charAt(0)}
+        </span>
+      </div>
+    )}
+    {/* Rating badge */}
+    <div class="absolute top-2 right-2 bg-white/90 backdrop-blur-sm rounded px-1.5 py-0.5 shadow-sm">
+      <div class="flex items-center gap-0.5">
+        <span class="text-yellow-500 text-xs">★</span>
+        <span class="text-xs font-semibold text-gray-800">{ratingScore}</span>
+      </div>
+    </div>
+  </div>
+
+  {/* Content */}
+  <div class="p-3">
+    {/* Tags */}
+    <div class="flex gap-1 mb-1.5">
+      <span class:list={['text-[10px] px-1.5 py-0.5 rounded-full', countryColors[country]]}>
+        {countryLabels[country]}
+      </span>
+      <span class:list={['text-[10px] px-1.5 py-0.5 rounded-full', categoryColors[category]]}>
+        {categoryLabels[category]}
+      </span>
+    </div>
+
+    {/* Title */}
+    <h3 class="font-bold text-gray-900 text-sm leading-tight line-clamp-1 group-hover:text-gray-700 transition-colors">
+      {title}
+    </h3>
+    {titleOriginal && (
+      <p class="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{titleOriginal}</p>
+    )}
+
+    {/* Author */}
+    <p class="text-xs text-gray-500 mt-1">{author}</p>
+
+    {/* Rating source */}
+    <div class="mt-1.5 flex items-center justify-between text-[10px] text-gray-400">
+      <span>{ratingSource} {ratingCount && `(${ratingCount})`}</span>
+      {publishYear && <span>{publishYear}</span>}
+    </div>
+  </div>
+
+  {/* Hidden data for modal */}
+  <script type="application/json" set:html={JSON.stringify({
+    title, titleOriginal, author, authorBio, summary: cleanSummary,
+    country, category, ratingScore, ratingSource, ratingCount,
+    reviewUrl, reviewSite, cover, publishYear
+  })} />
+</article>

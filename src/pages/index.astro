@@ -1,0 +1,134 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import FilterBar from '../components/FilterBar.astro';
+import BookGrid from '../components/BookGrid.astro';
+import BookCard from '../components/BookCard.astro';
+import BookDetail from '../components/BookDetail.astro';
+import Footer from '../components/Footer.astro';
+import { getCollection } from 'astro:content';
+
+const books = await getCollection('books');
+
+// Sort by rating score descending
+books.sort((a, b) => b.data.ratingScore - a.data.ratingScore);
+---
+
+<Layout title="全球名著展示">
+  <Header />
+  <FilterBar />
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <BookGrid>
+      {books.map((book) => (
+        <BookCard
+          title={book.data.title}
+          titleOriginal={book.data.titleOriginal}
+          author={book.data.author}
+          authorBio={book.data.authorBio}
+          summary={book.body || ''}
+          country={book.data.country}
+          category={book.data.category}
+          ratingScore={book.data.ratingScore}
+          ratingSource={book.data.ratingSource}
+          ratingCount={book.data.ratingCount}
+          reviewUrl={book.data.reviewUrl}
+          reviewSite={book.data.reviewSite}
+          cover={book.data.cover}
+          publishYear={book.data.publishYear}
+        />
+      ))}
+    </BookGrid>
+  </main>
+
+  <Footer />
+  <BookDetail />
+
+  <script is:inline>
+    // Filtering logic
+    let activeCountry = 'all';
+    let activeCategory = 'all';
+
+    function updateFilters() {
+      const cards = document.querySelectorAll('.book-card');
+      const noResults = document.getElementById('no-results');
+      const grid = document.getElementById('book-grid');
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const country = card.getAttribute('data-country');
+        const category = card.getAttribute('data-category');
+
+        const matchCountry = activeCountry === 'all' || country === activeCountry;
+        const matchCategory = activeCategory === 'all' || category === activeCategory;
+
+        if (matchCountry && matchCategory) {
+          card.style.display = '';
+          card.classList.add('book-card-enter');
+          visibleCount++;
+          // Remove animation class after it plays
+          setTimeout(() => card.classList.remove('book-card-enter'), 300);
+        } else {
+          card.style.display = 'none';
+          card.classList.remove('book-card-enter');
+        }
+      });
+
+      // Update result count
+      document.getElementById('result-count').textContent = `共 ${visibleCount} 本书`;
+
+      // Show/hide no results message
+      if (visibleCount === 0) {
+        noResults.classList.remove('hidden');
+        grid.classList.add('hidden');
+      } else {
+        noResults.classList.add('hidden');
+        grid.classList.remove('hidden');
+      }
+    }
+
+    function setupFilterButtons() {
+      const buttons = document.querySelectorAll('.filter-btn');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filterType = btn.getAttribute('data-filter');
+          const value = btn.getAttribute('data-value');
+
+          if (filterType === 'country') {
+            activeCountry = value;
+          } else if (filterType === 'category') {
+            activeCategory = value;
+          }
+
+          // Update button styles for the same filter type
+          const sameTypeButtons = document.querySelectorAll(`[data-filter="${filterType}"]`);
+          sameTypeButtons.forEach((b) => {
+            if (b.getAttribute('data-value') === value) {
+              b.className = 'filter-btn px-3 py-1.5 text-sm rounded-full transition-all duration-200 bg-gray-900 text-white';
+            } else {
+              b.className = 'filter-btn px-3 py-1.5 text-sm rounded-full transition-all duration-200 bg-gray-100 text-gray-600 hover:bg-gray-200';
+            }
+          });
+
+          updateFilters();
+        });
+      });
+    }
+
+    function setupBookCards() {
+      const cards = document.querySelectorAll('.book-card');
+      cards.forEach((card) => {
+        card.addEventListener('click', () => {
+          openBookModal(card);
+        });
+      });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      setupFilterButtons();
+      setupBookCards();
+    });
+  </script>
+</Layout>

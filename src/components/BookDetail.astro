@@ -1,0 +1,179 @@
+---
+---
+
+<!-- Book Detail Modal -->
+<div
+  id="book-modal"
+  class="fixed inset-0 z-50 hidden"
+  role="dialog"
+  aria-modal="true"
+  aria-label="书籍详情"
+>
+  <!-- Overlay -->
+  <div class="modal-overlay absolute inset-0 bg-black/50" id="modal-overlay"></div>
+
+  <!-- Content -->
+  <div class="relative flex items-center justify-center min-h-screen p-4">
+    <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto" id="modal-content">
+      <!-- Close button -->
+      <button
+        id="modal-close"
+        class="absolute top-4 right-4 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-white/80 hover:bg-white shadow-sm transition-colors"
+        aria-label="关闭"
+      >
+        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <!-- Cover image -->
+      <div id="modal-cover" class="h-48 sm:h-56 relative overflow-hidden rounded-t-2xl">
+        <!-- Filled dynamically -->
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 sm:p-8">
+        <!-- Tags -->
+        <div class="flex gap-2 mb-3" id="modal-tags"></div>
+
+        <!-- Title -->
+        <h2 id="modal-title" class="text-2xl font-bold text-gray-900 mb-1"></h2>
+        <p id="modal-title-original" class="text-sm text-gray-400 mb-4"></p>
+
+        <!-- Rating -->
+        <div class="flex items-center gap-3 mb-6 p-3 bg-gray-50 rounded-lg" id="modal-rating">
+          <div class="text-3xl font-bold text-yellow-500" id="modal-rating-score"></div>
+          <div>
+            <div class="text-sm text-gray-600" id="modal-rating-source"></div>
+            <div class="text-xs text-gray-400" id="modal-rating-count"></div>
+          </div>
+        </div>
+
+        <!-- Author -->
+        <div class="mb-6">
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">作者</h3>
+          <p id="modal-author" class="text-lg font-medium text-gray-800 mb-1"></p>
+          <p id="modal-author-bio" class="text-sm text-gray-500"></p>
+        </div>
+
+        <!-- Summary -->
+        <div class="mb-6">
+          <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">核心内容</h3>
+          <p id="modal-summary" class="text-gray-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Review link -->
+        <div class="pt-4 border-t border-gray-100">
+          <a
+            id="modal-review-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            class="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 text-white rounded-lg hover:bg-gray-800 transition-colors text-sm font-medium"
+          >
+            <span>查看评价</span>
+            <span id="modal-review-site"></span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+          <span id="modal-review-hint" class="ml-3 text-xs text-gray-400"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  function openBookModal(cardEl) {
+    const data = JSON.parse(cardEl.querySelector('script[type="application/json"]').textContent);
+    const modal = document.getElementById('book-modal');
+    const gradients = [
+      'from-rose-400 to-orange-300',
+      'from-sky-400 to-indigo-400',
+      'from-emerald-400 to-teal-300',
+      'from-violet-400 to-purple-300',
+      'from-amber-400 to-yellow-300',
+      'from-pink-400 to-rose-300',
+      'from-cyan-400 to-blue-300',
+    ];
+    const gradient = gradients[data.title.charCodeAt(0) % gradients.length];
+
+    const countryLabels = {
+      'china': '中国', 'usa': '美国', 'russia': '俄罗斯',
+      'europe': '欧洲', 'south-america': '南美',
+      'north-america': '北美', 'southeast-asia': '东南亚',
+    };
+    const categoryLabels = {
+      'finance': '财经', 'history': '历史', 'culture': '文化',
+      'social-science': '社科', 'psychology': '心理',
+    };
+
+    // Cover
+    const coverEl = document.getElementById('modal-cover');
+    if (data.cover) {
+      coverEl.innerHTML = `<img src="${data.cover}" alt="${data.title}" class="w-full h-full object-cover" />`;
+    } else {
+      coverEl.className = `h-48 sm:h-56 relative overflow-hidden rounded-t-2xl bg-gradient-to-br ${gradient} flex items-center justify-center`;
+      coverEl.innerHTML = `<span class="text-white text-6xl font-serif font-bold opacity-60 select-none">${data.title.charAt(0)}</span>`;
+    }
+
+    // Tags
+    const countryColors = {
+      'china': 'bg-red-50 text-red-700', 'usa': 'bg-blue-50 text-blue-700',
+      'russia': 'bg-indigo-50 text-indigo-700', 'europe': 'bg-emerald-50 text-emerald-700',
+      'south-america': 'bg-amber-50 text-amber-700', 'north-america': 'bg-cyan-50 text-cyan-700',
+      'southeast-asia': 'bg-violet-50 text-violet-700',
+    };
+    const categoryColors = {
+      'finance': 'bg-orange-50 text-orange-700', 'history': 'bg-stone-50 text-stone-700',
+      'culture': 'bg-pink-50 text-pink-700', 'social-science': 'bg-teal-50 text-teal-700',
+      'psychology': 'bg-purple-50 text-purple-700',
+    };
+    document.getElementById('modal-tags').innerHTML = `
+      <span class="text-xs px-2.5 py-1 rounded-full ${countryColors[data.country]}">${countryLabels[data.country]}</span>
+      <span class="text-xs px-2.5 py-1 rounded-full ${categoryColors[data.category]}">${categoryLabels[data.category]}</span>
+      ${data.publishYear ? `<span class="text-xs px-2.5 py-1 rounded-full bg-gray-100 text-gray-600">${data.publishYear}年</span>` : ''}
+    `;
+
+    // Title
+    document.getElementById('modal-title').textContent = data.title;
+    document.getElementById('modal-title-original').textContent = data.titleOriginal || '';
+    document.getElementById('modal-title-original').style.display = data.titleOriginal ? 'block' : 'none';
+
+    // Rating
+    document.getElementById('modal-rating-score').textContent = data.ratingScore;
+    document.getElementById('modal-rating-source').textContent = `${data.ratingSource} 评分`;
+    document.getElementById('modal-rating-count').textContent = data.ratingCount ? `${data.ratingCount} 人评价` : '';
+
+    // Author
+    document.getElementById('modal-author').textContent = data.author;
+    document.getElementById('modal-author-bio').textContent = data.authorBio;
+
+    // Summary
+    document.getElementById('modal-summary').textContent = data.summary;
+
+    // Review link
+    document.getElementById('modal-review-link').href = data.reviewUrl;
+    document.getElementById('modal-review-site').textContent = `→ ${data.reviewSite}`;
+    document.getElementById('modal-review-hint').textContent = `跳转至${data.reviewSite}查看深度评价`;
+
+    // Show modal
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeBookModal() {
+    document.getElementById('book-modal').classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  // Close on overlay click
+  document.getElementById('modal-overlay')?.addEventListener('click', closeBookModal);
+  document.getElementById('modal-close')?.addEventListener('click', closeBookModal);
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeBookModal();
+  });
+</script>
